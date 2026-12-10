@@ -1,7 +1,8 @@
 -- Divi līderu saraksti.
 -- leaderboard_all_time ir vecais saraksts kopā ar jaunajām sezonām.
--- leaderboard_season rāda tikai sezonu, kurā šodienas datums iekrīt,
--- un tikai aktīvos kontus.
+-- leaderboard_season rāda jaunāko sezonu, kas jau ir sākusies,
+-- un tikai aktīvos kontus. Kad ziema beidzas, saraksts nepazūd,
+-- tas paliek, kamēr nesākas nākamā sezona.
 
 CREATE VIEW leaderboard_all_time AS
 SELECT
@@ -28,8 +29,13 @@ FROM results r
 JOIN players p ON p.id = r.player_id
 JOIN games g ON g.id = r.game_id
 JOIN seasons s ON s.id = r.season_id
-WHERE s.start_date <= CURRENT_DATE
-  AND s.end_date >= CURRENT_DATE
+WHERE s.id = (
+    SELECT id
+    FROM seasons
+    WHERE start_date <= CURRENT_DATE
+    ORDER BY start_date DESC
+    LIMIT 1
+)
   AND p.is_active;
 
 -- Kārtošana ir vaicājumā, ne skatā, lai secība tiešām ir pēc punktiem.
