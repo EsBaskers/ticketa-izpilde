@@ -39,8 +39,9 @@ WHERE s.id = (
   AND p.is_active;
 
 -- Kārtošana ir vaicājumā, ne skatā, lai secība tiešām ir pēc punktiem.
--- Pēc migrācijas sezonas skatam jābūt tukšam: vecie 5 rezultāti ir
--- "Vēsturiskā sezona", kas jau beigusies. Jauno rezultātu pieliek 06_testi.sql.
+-- No 2026-12-01 jaunākā iesāktā sezona ir "Ziema 2026", un tajā vēl nav rindu,
+-- tāpēc sezonas skats pēc migrācijas ir tukšs. Vecie 5 paliek skatā
+-- leaderboard_all_time. Jauno rezultātu pieliek 06_testi.sql.
 SELECT spele, nickname, punkti, sezona
 FROM leaderboard_all_time
 ORDER BY spele, punkti DESC;
