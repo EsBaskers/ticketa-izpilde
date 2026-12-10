@@ -1,10 +1,44 @@
--- Testi ierobežojumiem.
--- Parasts skripts apstātos pie pirmās kļūdas, tāpēc noraidītie testi
--- ir katrs savā blokā. Ja tests iziet, ziņojumā ir "OK".
+-- Vispirms pārbaude, ka vecie 5 rezultāti sakrīt ar kopiju.
+-- Jaunais rezultāts tiek pielikts tikai beigās.
 
+SELECT
+    (SELECT COUNT(*) FROM results_backup) AS before,
+    (SELECT COUNT(*) FROM results) AS after;
+
+SELECT id, player_id, game_id, score, duration_seconds, played_at
+FROM results_backup
+EXCEPT
+SELECT id, player_id, game_id, score, duration_seconds, played_at
+FROM results;
+
+SELECT id, player_id, game_id, score, duration_seconds, played_at
+FROM results
+EXCEPT
+SELECT id, player_id, game_id, score, duration_seconds, played_at
+FROM results_backup;
+
+SELECT id, nickname, created_at
+FROM players_backup
+EXCEPT
+SELECT id, nickname, created_at
+FROM players;
+
+SELECT id, name, description
+FROM games_backup
+EXCEPT
+SELECT id, name, description
+FROM games;
+
+SELECT r.id, p.nickname, g.name AS game, r.score, s.name AS season
+FROM results r
+JOIN players p ON p.id = r.player_id
+JOIN games g ON g.id = r.game_id
+JOIN seasons s ON s.id = r.season_id
+ORDER BY r.id;
+
+-- Noraidītie testi ir katrs savā blokā, lai skripts neapstātos pie pirmās kļūdas.
 DO $$
 BEGIN
-    -- Tests 1. Divi konti ar vienu e-pastu.
     BEGIN
         INSERT INTO players (nickname, email, password_hash, is_active)
         VALUES ('epasta_tests', 'anna.tests@arcade.lv', 'heshs_nevis_parole', TRUE);
@@ -12,74 +46,67 @@ BEGIN
         INSERT INTO players (nickname, email, password_hash, is_active)
         VALUES ('epasta_tests_2', 'anna.tests@arcade.lv', 'heshs_nevis_parole', TRUE);
 
-        RAISE EXCEPTION 'Tests 1 neizdevās: dublikāts tika pieņemts';
+        RAISE EXCEPTION 'duplicate email was accepted';
     EXCEPTION
         WHEN unique_violation THEN
-            RAISE NOTICE 'Tests 1: dublēts e-pasts — noraidīts (UNIQUE). OK';
+            RAISE NOTICE 'Test 1: duplicate email rejected (UNIQUE). OK';
     END;
 
-    -- Tests 2. E-pasts bez @.
     BEGIN
         INSERT INTO players (nickname, email, password_hash, is_active)
         VALUES ('slikts_epasts', 'nav-epasts', 'heshs_nevis_parole', TRUE);
 
-        RAISE EXCEPTION 'Tests 2 neizdevās: e-pasts bez @ tika pieņemts';
+        RAISE EXCEPTION 'email without @ was accepted';
     EXCEPTION
         WHEN check_violation THEN
-            RAISE NOTICE 'Tests 2: nederīgs e-pasts — noraidīts (CHECK). OK';
+            RAISE NOTICE 'Test 2: invalid email rejected (CHECK). OK';
     END;
 
-    -- Tests 3. Rezultāts bez sezonas.
     BEGIN
         INSERT INTO results (player_id, game_id, score, duration_seconds, played_at)
         VALUES (1, 1, 100, 30, TIMESTAMP '2026-12-10 12:00:00');
 
-        RAISE EXCEPTION 'Tests 3 neizdevās: rezultāts bez sezonas tika pieņemts';
+        RAISE EXCEPTION 'result without season was accepted';
     EXCEPTION
         WHEN not_null_violation THEN
-            RAISE NOTICE 'Tests 3: rezultāts bez sezonas — noraidīts (NOT NULL). OK';
+            RAISE NOTICE 'Test 3: result without season rejected (NOT NULL). OK';
     END;
 
-    -- Tests 4. Sezona, kuras nav.
     BEGIN
         INSERT INTO results (player_id, game_id, score, duration_seconds, played_at, season_id)
         VALUES (1, 1, 100, 30, TIMESTAMP '2026-12-10 12:00:00', 999999);
 
-        RAISE EXCEPTION 'Tests 4 neizdevās: neesoša sezona tika pieņemta';
+        RAISE EXCEPTION 'missing season was accepted';
     EXCEPTION
         WHEN foreign_key_violation THEN
-            RAISE NOTICE 'Tests 4: neesoša sezona — noraidīts (FOREIGN KEY). OK';
+            RAISE NOTICE 'Test 4: missing season rejected (FOREIGN KEY). OK';
     END;
 
-    -- Tests 5. Beigu datums pirms sākuma.
     BEGIN
         INSERT INTO seasons (name, start_date, end_date)
         VALUES ('Slikta sezona', DATE '2027-05-01', DATE '2027-04-01');
 
-        RAISE EXCEPTION 'Tests 5 neizdevās: beigu datums pirms sākuma tika pieņemts';
+        RAISE EXCEPTION 'end date before start was accepted';
     EXCEPTION
         WHEN check_violation THEN
-            RAISE NOTICE 'Tests 5: beigu datums pirms sākuma — noraidīts (CHECK). OK';
+            RAISE NOTICE 'Test 5: end date before start rejected (CHECK). OK';
     END;
 
-    -- Tests 6. Vēsturisko sezonu nedrīkst izmest, kamēr tai ir rezultāti.
     BEGIN
         DELETE FROM seasons WHERE name = 'Vēsturiskā sezona';
 
-        RAISE EXCEPTION 'Tests 6 neizdevās: sezona ar rezultātiem tika izdzēsta';
+        RAISE EXCEPTION 'season with results was deleted';
     EXCEPTION
         WHEN foreign_key_violation THEN
             IF SQLERRM LIKE '%fk_results_season%' THEN
-                RAISE NOTICE 'Tests 6: sezona ar rezultātiem dzēšana — noraidīts (FOREIGN KEY RESTRICT). OK';
-                RAISE NOTICE 'Kļūda: %', SQLERRM;
+                RAISE NOTICE 'Test 6: delete rejected (FOREIGN KEY RESTRICT). OK';
+                RAISE NOTICE '%', SQLERRM;
             ELSE
-                RAISE EXCEPTION 'Tests 6: FK nostrādāja, bet cits ierobežojums: %', SQLERRM;
+                RAISE EXCEPTION 'unexpected foreign key error: %', SQLERRM;
             END IF;
     END;
 END $$;
 
--- Tests 7. Jauns konts un jauns rezultāts ziemas sezonā.
--- Parole datubāzē netiek glabāta, tikai hešs.
 INSERT INTO players (nickname, email, password_hash, is_active)
 SELECT 'kristaps', 'kristaps@arcade.lv', 'heshs_nevis_parole', TRUE
 WHERE NOT EXISTS (
@@ -105,12 +132,10 @@ WHERE p.nickname = 'kristaps'
         AND r.season_id = s.id
   );
 
--- Sezonas sarakstā jābūt tikai kristapam. Vecie 5 tur neparādās.
-SELECT spele, nickname, punkti, sezona
+SELECT game, nickname, score, season
 FROM leaderboard_season
-ORDER BY punkti DESC;
+ORDER BY score DESC;
 
--- Visu laiku sarakstā ir vecie 5 un kristaps, kopā 6.
-SELECT spele, nickname, punkti, sezona
+SELECT game, nickname, score, season
 FROM leaderboard_all_time
-ORDER BY spele, punkti DESC;
+ORDER BY game, score DESC;

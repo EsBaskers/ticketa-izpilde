@@ -1,6 +1,5 @@
--- Lokāla arkādes spēļu zāle, stāvoklis pirms klienta izmaiņas.
--- Viena spēle uz viena datora: spēles, spēlētāju pseidonīmi un rezultāti.
--- Kontu un sezonu vēl nav. Šo failu palaiž tukšā datubāzē.
+-- Vecā datubāze: spēles, pseidonīmi, rezultāti. Kontu un sezonu vēl nav.
+-- Palaiž tukšā PostgreSQL datubāzē.
 
 CREATE TABLE games (
     id SERIAL PRIMARY KEY,
@@ -23,9 +22,6 @@ CREATE TABLE results (
     played_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
--- Dati, kas zālē jau bija pirms tiešsaistes. Tie ir 5 vecie rezultāti,
--- kurus migrācija nedrīkst pazaudēt.
-
 INSERT INTO games (id, name, description) VALUES
     (1, 'Kosmosa skrējiens', 'Izvairies no šķēršļiem un krāj punktus'),
     (2, 'Ķieģeļu siena', 'Sit bumbu un nojauc ķieģeļus'),
@@ -44,7 +40,6 @@ INSERT INTO results (id, player_id, game_id, score, duration_seconds, played_at)
     (4, 1, 3,  2100,  64, TIMESTAMP '2026-11-02 18:20:00'),
     (5, 4, 2,  7600, 121, TIMESTAMP '2026-11-18 13:08:00');
 
--- Lai nākamais INSERT bez id neuzdurtos jau aizņemtajiem numuriem.
 SELECT setval('games_id_seq', (SELECT MAX(id) FROM games));
 SELECT setval('players_id_seq', (SELECT MAX(id) FROM players));
 SELECT setval('results_id_seq', (SELECT MAX(id) FROM results));
