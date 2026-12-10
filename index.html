@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arcade Night</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <p class="eyebrow">Tiešsaistes zāle</p>
+    <h1>Arcade Night</h1>
+    <p class="status" id="status">savienojas…</p>
+  </div>
+  <nav>
+    <button type="button" id="nav-hall" class="on">Spēles</button>
+    <button type="button" id="nav-board">Līderi</button>
+  </nav>
+  <label class="nick">Segvārds
+    <input id="nick" maxlength="16" autocomplete="nickname" placeholder="piem. anna">
+  </label>
+</header>
+
+<section id="hall">
+  <div class="cards">
+  <article class="card">
+    <canvas class="poster" data-game="1" width="320" height="180"></canvas>
+    <h2>Kosmosa skrējiens</h2>
+    <p>Izvairies no šķēršļiem un krāj punktus.</p>
+    <p class="best" data-best="1"></p>
+    <button type="button" data-play="1">Spēlēt</button>
+  </article>
+  <article class="card">
+    <canvas class="poster" data-game="2" width="320" height="180"></canvas>
+    <h2>Ķieģeļu siena</h2>
+    <p>Sit bumbu un nojauc ķieģeļus.</p>
+    <p class="best" data-best="2"></p>
+    <button type="button" data-play="2">Spēlēt</button>
+  </article>
+  <article class="card">
+    <canvas class="poster" data-game="3" width="320" height="180"></canvas>
+    <h2>Čūska</h2>
+    <p>Klasiska čūska vienā ekrānā.</p>
+    <p class="best" data-best="3"></p>
+    <button type="button" data-play="3">Spēlēt</button>
+  </article>
+  </div>
+  <div class="live-head">
+    <h2>Tiešsaistes līderi</h2>
+    <p id="live-season"></p>
+  </div>
+  <div id="live-boards"></div>
+</section>
+
+<section id="play" hidden>
+  <div class="play-top">
+    <button type="button" id="quit">Uz zāli</button>
+    <h2 id="play-title"></h2>
+    <p class="hud"><span id="hud-score">0</span><span id="hud-time">0:00</span></p>
+  </div>
+  <div class="stage">
+    <canvas id="game" width="480" height="540" tabindex="0"></canvas>
+    <div id="over" hidden>
+      <h2 id="over-title">Spēle galā</h2>
+      <p id="over-score"></p>
+      <p id="over-place"></p>
+      <div class="over-actions">
+        <button type="button" id="again">Vēlreiz</button>
+        <button type="button" id="to-hall">Uz zāli</button>
+      </div>
+    </div>
+  </div>
+  <p id="hint"></p>
+  <div class="pad" id="pad">
+    <button type="button" data-dir="left" aria-label="Pa kreisi">◀</button>
+    <button type="button" data-dir="up" aria-label="Uz augšu">▲</button>
+    <button type="button" data-dir="down" aria-label="Uz leju">▼</button>
+    <button type="button" data-dir="right" aria-label="Pa labi">▶</button>
+    <button type="button" data-dir="action" id="launch" aria-label="Palaist bumbu">Sākt</button>
+  </div>
+</section>
+
+<section id="board" hidden>
+  <div class="board-top">
+    <div>
+      <h2 id="season-label"></h2>
+      <p id="season-dates"></p>
+    </div>
+    <div class="tabs">
+      <button type="button" id="tab-season" class="on">Šī sezona</button>
+      <button type="button" id="tab-all">Visi laiki</button>
+    </div>
+  </div>
+  <div id="boards"></div>
+</section>
+
+<script src="games.js"></script>
+<script src="arcade.js"></script>
+</body>
+</html>

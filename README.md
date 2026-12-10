@@ -1,12 +1,18 @@
 # Arcade Night
 
-Lokāla arkādes spēļu zāle. Sākumā datubāzē ir tikai spēles, pseidonīmi un rezultāti. Izmaiņa pieliek sezonas un spēlētāju kontus, vecās rindas paturot.
+Trīs spēles un kopīgs tiešsaistes līderu saraksts.
 
-PostgreSQL. Tabulas netiek dzēstas.
+```
+powershell -ExecutionPolicy Bypass -File server.ps1
+```
 
-## Palaišana
+Tad atver http://127.0.0.1:8765/. Segvārds, spēle, un rezultāts aiziet uz serveri. Zālē redz šīs sezonas līderus, lapā Līderi ir arī visi laiki. Vecie pieci rezultāti paliek vēsturē. Jauno rezultātu serveris liek pie sezonas, kas šobrīd ir sākusies.
 
-Tukšā datubāzē:
+- Kosmosa skrējiens — bultiņas vai pele
+- Ķieģeļu siena — bultiņas vai pele, atstarpe palaiž bumbu
+- Čūska — bultiņas
+
+Datubāzes skripti tai pašai struktūrai ir PostgreSQL. Tabulas netiek dzēstas. Tukšā datubāzē:
 
 ```
 psql -d arcade_night -f schema.sql
